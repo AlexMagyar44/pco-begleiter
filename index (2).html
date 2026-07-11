@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dein PCO-Begleiter — PCOS Food &amp; Care Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+  :root{
+    --bg: #FFF6F3;
+    --surface: #FFFFFF;
+    --surface-soft: #FFEDE8;
+    --primary: #E58C99;
+    --primary-dark: #C96A78;
+    --primary-light: #F7C6CC;
+    --sage: #8FB996;
+    --sage-soft: #E3F0E4;
+    --amber: #E8B455;
+    --amber-soft: #FBEDD6;
+    --coral: #E4787A;
+    --coral-soft: #FBE1E1;
+    --text: #4A3238;
+    --text-soft: #8A6F73;
+    --text-faint: #B79CA0;
+    --shadow: 0 8px 24px rgba(201, 106, 120, 0.12);
+    --shadow-sm: 0 2px 8px rgba(201, 106, 120, 0.08);
+    --radius-lg: 28px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 8% 12%, rgba(229,140,153,0.10) 0%, transparent 40%),
+      radial-gradient(circle at 92% 88%, rgba(143,185,150,0.10) 0%, transparent 40%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: 'Quicksand', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .display {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  #root { min-height: 100vh; display: flex; justify-content: center; }
+
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: 92px;
+  }
+
+  /* ---------- header ---------- */
+  .topbar {
+    padding: 28px 22px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .topbar .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .topbar .brand-mark {
+    width: 38px; height: 38px;
+    border-radius: 40% 60% 55% 45% / 55% 45% 60% 40%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .topbar .brand-name { font-size: 17px; color: var(--primary-dark); line-height: 1.15; }
+  .topbar .date-pill {
+    font-size: 12px;
+    color: var(--text-soft);
+    background: var(--surface);
+    padding: 6px 12px;
+    border-radius: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .content { padding: 4px 20px 20px; flex: 1; }
+
+  /* ---------- generic card ---------- */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+  }
+  .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--text); }
+  .section-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    font-weight: 700;
+    margin: 4px 2px 10px;
+  }
+
+  /* ---------- blob status card ---------- */
+  .blob-card {
+    position: relative;
+    border-radius: var(--radius-lg);
+    padding: 26px 22px;
+    color: white;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .blob-card.good { background: linear-gradient(135deg, #9FCBA3, #79A87F); }
+  .blob-card.mid { background: linear-gradient(135deg, #F0C574, #E0A94A); }
+  .blob-card.bad { background: linear-gradient(135deg, #EB9A9C, #D46F73); }
+  .blob-card.neutral { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+  .blob-shape {
+    position: absolute;
+    right: -30px; top: -30px;
+    width: 140px; height: 140px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 40% 60% 60% 40% / 50% 40% 60% 50%;
+  }
+  .blob-shape.two {
+    right: 40px; bottom: -50px; top: auto;
+    width: 100px; height: 100px;
+    background: rgba(255,255,255,0.10);
+  }
+  .blob-card .eyebrow { font-size: 12px; opacity: 0.85; font-weight: 600; }
+  .blob-card .headline { font-family: 'Fredoka', sans-serif; font-size: 24px; margin: 4px 0 6px; }
+  .blob-card .sub { font-size: 13px; opacity: 0.92; line-height: 1.4; max-width: 85%; }
+  .blob-card .emoji { font-size: 34px; position: absolute; right: 20px; top: 20px; }
+
+  /* ---------- quick stats ---------- */
+  .stat-row { display: flex; gap: 10px; margin-bottom: 4px; }
+  .stat-chip {
+    flex: 1;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 12px 10px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-chip .num { font-family: 'Fredoka', sans-serif; font-size: 20px; color: var(--primary-dark); }
+  .stat-chip .lbl { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+
+  /* ---------- tabs ---------- */
+  .tabbar {
+    position: fixed;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: var(--surface);
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 6px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 20px rgba(201,106,120,0.10);
+    border-radius: 24px 24px 0 0;
+    z-index: 20;
+  }
+  .tab-btn {
+    background: none; border: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    color: var(--text-faint);
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 14px;
+    transition: all 0.15s ease;
+  }
+  .tab-btn .ic { font-size: 19px; }
+  .tab-btn.active { color: var(--primary-dark); background: var(--surface-soft); }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    border: none;
+    border-radius: 16px;
+    padding: 13px 18px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; box-shadow: var(--shadow-sm); }
+  .btn-ghost { background: var(--surface-soft); color: var(--primary-dark); }
+  .btn-full { width: 100%; }
+
+  /* ---------- search / filter ---------- */
+  .search-input {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 16px;
+    border: none;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    font-family: 'Quicksand', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .search-input:focus { outline: 2px solid var(--primary-light); }
+
+  .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text-soft);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+  }
+  .chip.active { background: var(--primary); color: white; }
+
+  /* ---------- food item ---------- */
+  .food-item {
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 14px 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+  }
+  .food-item-top { display: flex; align-items: center; gap: 12px; }
+  .dot {
+    width: 14px; height: 14px;
+    border-radius: 40% 60% 60% 40% / 50% 40% 60% 50%;
+    flex-shrink: 0;
+  }
+  .dot.green { background: var(--sage); }
+  .dot.yellow { background: var(--amber); }
+  .dot.red { background: var(--coral); }
+  .food-name { font-weight: 700; font-size: 14.5px; flex: 1; }
+  .food-cat { font-size: 11px; color: var(--text-faint); }
+  .food-reason { font-size: 12.5px; color: var(--text-soft); margin-top: 6px; line-height: 1.4; }
+  .food-details {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--surface-soft);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .food-details .fd-label { color: var(--text-faint); font-weight: 600; }
+  .food-details .fd-val { color: var(--text); }
+  .food-tip {
+    margin-top: 10px;
+    background: var(--surface-soft);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--primary-dark);
+  }
+  .chevron { color: var(--text-faint); font-size: 12px; transition: transform 0.15s ease; }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* ---------- journal ---------- */
+  .meal-block { margin-bottom: 14px; }
+  .meal-block label {
+    display: block; font-size: 12.5px; font-weight: 700; color: var(--text-soft);
+    margin-bottom: 6px;
+  }
+  .meal-block textarea {
+    width: 100%;
+    border: none;
+    background: var(--surface-soft);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 13.5px;
+    color: var(--text);
+    resize: none;
+    min-height: 44px;
+  }
+  .meal-block textarea:focus { outline: 2px solid var(--primary-light); }
+  .linked-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--surface); border-radius: 14px; padding: 5px 10px;
+    font-size: 11.5px; margin: 4px 6px 0 0; box-shadow: var(--shadow-sm);
+  }
+  .linked-chip .x { cursor: pointer; color: var(--text-faint); font-weight: 700; }
+  .add-food-row { position: relative; margin-top: 8px; }
+  .suggest-list {
+    position: absolute; z-index: 10; left: 0; right: 0; top: 100%;
+    background: var(--surface); border-radius: 12px; box-shadow: var(--shadow);
+    margin-top: 4px; max-height: 180px; overflow-y: auto;
+  }
+  .suggest-item { padding: 9px 14px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .suggest-item:hover { background: var(--surface-soft); }
+
+  .journal-history-item {
+    background: var(--surface); border-radius: var(--radius-sm); padding: 12px 14px;
+    margin-bottom: 8px; box-shadow: var(--shadow-sm); cursor: pointer;
+  }
+  .journal-history-item .jh-top { display: flex; justify-content: space-between; align-items: center; }
+  .journal-history-item .jh-date { font-size: 12.5px; font-weight: 700; color: var(--text); }
+
+  /* ---------- supplements ---------- */
+  .supp-card {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface); border-radius: var(--radius-sm);
+    padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm);
+    cursor: pointer;
+  }
+  .supp-icon {
+    width: 42px; height: 42px; border-radius: 40% 60% 55% 45% / 55% 45% 60% 40%;
+    display: flex; align-items: center; justify-content: center; font-size: 19px;
+    background: var(--surface-soft); flex-shrink: 0;
+  }
+  .supp-card.taken .supp-icon { background: var(--sage-soft); }
+  .supp-name { font-weight: 700; font-size: 14px; }
+  .supp-sub { font-size: 11.5px; color: var(--text-faint); }
+  .supp-check {
+    margin-left: auto; width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid var(--surface-soft); display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: transparent;
+  }
+  .supp-card.taken .supp-check { background: var(--sage); border-color: var(--sage); color: white; }
+  .streak-dots { display: flex; gap: 5px; margin-top: 10px; }
+  .streak-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-soft); }
+  .streak-dot.on { background: var(--sage); }
+
+  /* ---------- weight ---------- */
+  .weight-input-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .weight-input-row input {
+    flex: 1; border: none; background: var(--surface); box-shadow: var(--shadow-sm);
+    border-radius: 14px; padding: 12px 14px; font-family: 'Quicksand', sans-serif; font-size: 14px;
+  }
+  .weight-input-row input:focus { outline: 2px solid var(--primary-light); }
+  .weight-entry { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; font-size: 13.5px; border-bottom: 1px solid var(--surface-soft); }
+  .weight-entry .we-date { color: var(--text-faint); font-size: 12px; }
+  .weight-entry .we-del { color: var(--text-faint); cursor: pointer; font-size: 12px; }
+
+  /* ---------- empty state ---------- */
+  .empty-state { text-align: center; padding: 30px 10px; color: var(--text-faint); font-size: 13px; }
+  .empty-state .es-emoji { font-size: 30px; margin-bottom: 8px; }
+
+  .disclaimer {
+    font-size: 11px; color: var(--text-faint); line-height: 1.5;
+    background: var(--surface-soft); padding: 12px 14px; border-radius: 12px; margin-top: 6px;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useMemo, useRef } = React;
+
+/* ============ FOOD DATABASE ============ */
+const FOODS = [
+  // Obst
+  {id:'f1', name:'Beeren (Blau-, Him-, Brombeeren)', cat:'Obst', rating:'green', reason:'Viele Ballaststoffe, wenig Zucker, wirkt entzündungshemmend.', gi:'Niedrig', zucker:'Niedrig', kh:'Niedrig', verarbeitung:'Unverarbeitet', tipp:'Perfekt als Snack oder zum Joghurt.'},
+  {id:'f2', name:'Apfel', cat:'Obst', rating:'green', reason:'Ballaststoffreich, hält lange satt, moderater Zuckergehalt.', gi:'Niedrig-mittel', zucker:'Mittel', kh:'Mittel', verarbeitung:'Unverarbeitet', tipp:'Mit Schale essen für mehr Ballaststoffe.'},
+  {id:'f3', name:'Banane (reif)', cat:'Obst', rating:'yellow', reason:'Reife Bananen haben mehr schnell verfügbaren Zucker.', gi:'Mittel-hoch', zucker:'Mittel-hoch', kh:'Hoch', verarbeitung:'Unverarbeitet', tipp:'Lieber leicht grün/unreif wählen, oder mit Nussmus kombinieren.'},
+  {id:'f4', name:'Trauben', cat:'Obst', rating:'yellow', reason:'Konzentrierter Fruchtzucker in kleiner Menge — leicht zu viel zu essen.', gi:'Mittel', zucker:'Hoch', kh:'Hoch', verarbeitung:'Unverarbeitet', tipp:'Kleine Portion, nicht direkt aus der großen Schale naschen.'},
+  {id:'f5', name:'Ananas', cat:'Obst', rating:'yellow', reason:'Süß und relativ zuckerreich für eine Frucht.', gi:'Mittel-hoch', zucker:'Hoch', kh:'Mittel', verarbeitung:'Unverarbeitet', tipp:'Gut in Kombination mit Eiweiß, nicht pur in großen Mengen.'},
+  {id:'f6', name:'Wassermelone', cat:'Obst', rating:'yellow', reason:'Hoher glykämischer Index, auch wenn wenig Zucker insgesamt drin ist.', gi:'Hoch', zucker:'Mittel', kh:'Niedrig', verarbeitung:'Unverarbeitet', tipp:'Kleine Portion, gut mit etwas Fett/Eiweiß kombinieren.'},
+
+  // Gemüse
+  {id:'f7', name:'Blattgemüse (Spinat, Grünkohl)', cat:'Gemüse', rating:'green', reason:'Nährstoffdicht, kaum Kohlenhydrate, entzündungshemmend.', gi:'Sehr niedrig', zucker:'Sehr niedrig', kh:'Sehr niedrig', verarbeitung:'Unverarbeitet', tipp:'Täglich gut integrierbar — roh oder gedünstet.'},
+  {id:'f8', name:'Brokkoli & Blumenkohl', cat:'Gemüse', rating:'green', reason:'Ballaststoffreich und sättigend, sehr wenig Einfluss auf den Blutzucker.', gi:'Sehr niedrig', zucker:'Sehr niedrig', kh:'Niedrig', verarbeitung:'Unverarbeitet', tipp:'Gut geröstet mit Olivenöl.'},
+  {id:'f9', name:'Süßkartoffel', cat:'Gemüse', rating:'yellow', reason:'Nährstoffreich, aber stärkehaltig — moderate Portion sinnvoll.', gi:'Mittel', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Unverarbeitet', tipp:'Gekocht statt frittiert, mit Eiweiß kombinieren.'},
+  {id:'f10', name:'Kartoffel (gekocht)', cat:'Gemüse', rating:'yellow', reason:'Stärkehaltig, kann Blutzucker deutlich ansteigen lassen.', gi:'Hoch', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Unverarbeitet', tipp:'Etwas abkühlen lassen erhöht resistente Stärke — das ist günstiger.'},
+  {id:'f11', name:'Pommes frites', cat:'Gemüse', rating:'red', reason:'Frittiert und stärkehaltig — ungünstige Kombination für Insulin & Entzündung.', gi:'Hoch', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Als seltene Ausnahme okay, nicht als Standard-Beilage.'},
+
+  // Getreide
+  {id:'f12', name:'Haferflocken', cat:'Getreide', rating:'green', reason:'Beta-Glucan-Ballaststoffe verlangsamen die Zuckeraufnahme.', gi:'Niedrig-mittel', zucker:'Sehr niedrig', kh:'Mittel', verarbeitung:'Gering verarbeitet', tipp:'Über Nacht eingeweicht (Overnight Oats) noch bekömmlicher.'},
+  {id:'f13', name:'Vollkornbrot', cat:'Getreide', rating:'green', reason:'Mehr Ballaststoffe als Weißmehl, sättigt länger.', gi:'Mittel', zucker:'Niedrig', kh:'Mittel', verarbeitung:'Gering verarbeitet', tipp:'Auf "echtes" Vollkorn achten, nicht nur gefärbtes Weißbrot.'},
+  {id:'f14', name:'Quinoa', cat:'Getreide', rating:'green', reason:'Eiweißreiches Pseudogetreide mit niedrigerem GI als Reis.', gi:'Niedrig-mittel', zucker:'Sehr niedrig', kh:'Mittel', verarbeitung:'Unverarbeitet', tipp:'Gute Reis-Alternative als Beilage.'},
+  {id:'f15', name:'Weißer Reis', cat:'Getreide', rating:'yellow', reason:'Wenig Ballaststoffe, kann Blutzucker schnell ansteigen lassen.', gi:'Hoch', zucker:'Sehr niedrig', kh:'Hoch', verarbeitung:'Verarbeitet', tipp:'Alternativ Basmati (niedrigerer GI) oder mit Gemüse strecken.'},
+  {id:'f16', name:'Weißbrot / Toast', cat:'Getreide', rating:'red', reason:'Schnell verdauliche Kohlenhydrate ohne viele Ballaststoffe.', gi:'Hoch', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Wenn möglich durch Vollkorn ersetzen.'},
+  {id:'f17', name:'Pasta (weiß)', cat:'Getreide', rating:'yellow', reason:'Al dente und mit Gemüse/Eiweiß kombiniert moderater als gedacht.', gi:'Mittel', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Verarbeitet', tipp:'Al dente kochen senkt den GI spürbar, große Portion vermeiden.'},
+
+  // Eiweiß
+  {id:'f18', name:'Eier', cat:'Eiweiß', rating:'green', reason:'Hoher Eiweißgehalt hält lange satt, kein Effekt auf Blutzucker.', gi:'Kein GI', zucker:'Keiner', kh:'Sehr niedrig', verarbeitung:'Unverarbeitet', tipp:'Gutes Frühstück, stabilisiert den Blutzucker über den Tag.'},
+  {id:'f19', name:'Fisch (fettreich, z.B. Lachs, Makrele)', cat:'Eiweiß', rating:'green', reason:'Omega-3-Fettsäuren wirken entzündungshemmend.', gi:'Kein GI', zucker:'Keiner', kh:'Keine', verarbeitung:'Unverarbeitet', tipp:'2x pro Woche ist ein guter Richtwert.'},
+  {id:'f20', name:'Hähnchenbrust', cat:'Eiweiß', rating:'green', reason:'Mageres Eiweiß ohne Einfluss auf den Blutzucker.', gi:'Kein GI', zucker:'Keiner', kh:'Keine', verarbeitung:'Unverarbeitet', tipp:'Gut vorbereitbar für unterwegs.'},
+  {id:'f21', name:'Linsen & Bohnen', cat:'Eiweiß', rating:'green', reason:'Pflanzliches Eiweiß plus viele Ballaststoffe — sehr günstige Kombination.', gi:'Niedrig', zucker:'Sehr niedrig', kh:'Mittel', verarbeitung:'Unverarbeitet', tipp:'Toll als Basis für Salate oder Eintöpfe.'},
+  {id:'f22', name:'Paniertes/frittiertes Fleisch (Schnitzel)', cat:'Eiweiß', rating:'yellow', reason:'Die Panade erhöht schnelle Kohlenhydrate und Fett gemeinsam.', gi:'Mittel', zucker:'Niedrig', kh:'Mittel', verarbeitung:'Verarbeitet', tipp:'Mit reichlich Gemüse/Salat kombinieren.'},
+  {id:'f23', name:'Wurst & verarbeitetes Fleisch', cat:'Eiweiß', rating:'red', reason:'Stark verarbeitet, oft viel Salz und ungünstige Fette.', gi:'Kein GI', zucker:'Niedrig', kh:'Sehr niedrig', verarbeitung:'Stark verarbeitet', tipp:'Als gelegentliche Ausnahme, nicht täglich.'},
+
+  // Milchprodukte
+  {id:'f24', name:'Griechischer Joghurt (natur)', cat:'Milchprodukte', rating:'green', reason:'Viel Eiweiß, wenig Zucker in der Naturvariante.', gi:'Niedrig', zucker:'Niedrig', kh:'Niedrig', verarbeitung:'Gering verarbeitet', tipp:'Mit Beeren und Nüssen ein ideales Frühstück.'},
+  {id:'f25', name:'Käse (natürlich gereift)', cat:'Milchprodukte', rating:'yellow', reason:'Gutes Eiweiß, aber oft fett- und salzreich — Menge beachten.', gi:'Kein GI', zucker:'Sehr niedrig', kh:'Sehr niedrig', verarbeitung:'Gering verarbeitet', tipp:'Als Zutat statt als Hauptmenge genießen.'},
+  {id:'f26', name:'Fruchtjoghurt (gesüßt)', cat:'Milchprodukte', rating:'red', reason:'Oft so viel Zucker wie Süßspeisen, trotz "gesund" wirkendem Image.', gi:'Hoch', zucker:'Hoch', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Lieber Naturjoghurt selbst süßen/mit Obst mischen.'},
+
+  // Süßes & Snacks
+  {id:'f27', name:'Zartbitterschokolade (&gt;70%)', cat:'Süßes', rating:'yellow', reason:'Weniger Zucker als Vollmilchschokolade, enthält Antioxidantien.', gi:'Niedrig-mittel', zucker:'Mittel', kh:'Mittel', verarbeitung:'Verarbeitet', tipp:'1-2 Stück statt der ganzen Tafel.'},
+  {id:'f28', name:'Vollmilchschokolade', cat:'Süßes', rating:'red', reason:'Viel Zucker und wenig sättigende Wirkung.', gi:'Hoch', zucker:'Hoch', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Als bewusste, seltene Ausnahme genießen.'},
+  {id:'f29', name:'Kuchen & Gebäck', cat:'Süßes', rating:'red', reason:'Kombination aus Zucker und Weißmehl lässt den Blutzucker stark schwanken.', gi:'Hoch', zucker:'Hoch', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Kleines Stück, nach einer eiweißreichen Mahlzeit statt auf leeren Magen.'},
+  {id:'f30', name:'Chips (Kartoffelchips)', cat:'Süßes', rating:'red', reason:'Stark verarbeitet, viel Salz und ungünstige Fette.', gi:'Hoch', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Ungesalzene Nüsse sind ein sättigenderer Ersatz.'},
+  {id:'f31', name:'Nüsse (ungesalzen)', cat:'Süßes', rating:'green', reason:'Gute Fette und Eiweiß, kaum Effekt auf den Blutzucker.', gi:'Sehr niedrig', zucker:'Sehr niedrig', kh:'Niedrig', verarbeitung:'Unverarbeitet', tipp:'Eine Handvoll als Zwischenmahlzeit ist ideal.'},
+  {id:'f32', name:'Eis (Milcheis)', cat:'Süßes', rating:'red', reason:'Zucker und Fett zusammen, leicht in großer Menge zu essen.', gi:'Mittel-hoch', zucker:'Hoch', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Kleine Kugel als bewusster Urlaubsgenuss statt Familienpackung.'},
+
+  // Getränke
+  {id:'f33', name:'Wasser / ungesüßter Tee', cat:'Getränke', rating:'green', reason:'Keine Kohlenhydrate, ideal zur Flüssigkeitsversorgung.', gi:'Kein GI', zucker:'Keiner', kh:'Keine', verarbeitung:'Unverarbeitet', tipp:'Ingwer- oder Zimttee gelten als besonders günstig bei PCOS.'},
+  {id:'f34', name:'Kaffee (schwarz)', cat:'Getränke', rating:'green', reason:'Ohne Zucker/Milch kein relevanter Effekt auf den Blutzucker.', gi:'Kein GI', zucker:'Keiner', kh:'Keine', verarbeitung:'Gering verarbeitet', tipp:'In Maßen okay, auf zuckrige Sirups verzichten.'},
+  {id:'f35', name:'Fruchtsaft', cat:'Getränke', rating:'red', reason:'Konzentrierter Zucker ohne die Ballaststoffe der ganzen Frucht.', gi:'Hoch', zucker:'Hoch', kh:'Hoch', verarbeitung:'Verarbeitet', tipp:'Lieber die ganze Frucht essen statt den Saft trinken.'},
+  {id:'f36', name:'Limonade / Softdrinks', cat:'Getränke', rating:'red', reason:'Sehr hoher Zuckergehalt, lässt den Blutzucker stark ansteigen.', gi:'Sehr hoch', zucker:'Sehr hoch', kh:'Sehr hoch', verarbeitung:'Stark verarbeitet', tipp:'Wasser mit Zitrone oder ungesüßter Eistee als Alternative.'},
+  {id:'f37', name:'Cocktails (süß, z.B. Piña Colada)', cat:'Getränke', rating:'red', reason:'Alkohol plus viel Zucker — doppelte Belastung für den Stoffwechsel.', gi:'Hoch', zucker:'Sehr hoch', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Trockenen Wein oder Spirituose mit Soda als genussvollere Alternative wählen.'},
+  {id:'f38', name:'Wein (trocken)', cat:'Getränke', rating:'yellow', reason:'Weniger Zucker als süße Drinks, Alkohol beeinflusst dennoch den Blutzucker.', gi:'Niedrig', zucker:'Niedrig', kh:'Niedrig', verarbeitung:'Gering verarbeitet', tipp:'Ein Glas zum Essen ist günstiger als auf leeren Magen.'},
+  {id:'f39', name:'Bier / Cider', cat:'Getränke', rating:'yellow', reason:'Enthält vergärbare Kohlenhydrate, Cider oft zusätzlich gesüßt.', gi:'Mittel', zucker:'Mittel', kh:'Mittel', verarbeitung:'Verarbeitet', tipp:'Cider ist meist zuckerreicher als klassisches Bier.'},
+
+  // Restaurant & Urlaub
+  {id:'f40', name:'Fish and Chips', cat:'Urlaub', rating:'red', reason:'Frittiert und stärkehaltig — typischer britischer Klassiker, aber ungünstig in großer Menge.', gi:'Hoch', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Fisch essen, bei den Chips eine kleinere Portion wählen und mit Erbsen kombinieren.'},
+  {id:'f41', name:'Scones mit Clotted Cream & Marmelade', cat:'Urlaub', rating:'red', reason:'Weißmehl, Zucker und Fett in einer Kombination — klassisches "Cream Tea"-Dessert.', gi:'Hoch', zucker:'Hoch', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Als besonderes Urlaubserlebnis okay — dann bewusst genießen statt nebenbei.'},
+  {id:'f42', name:'Irish Stew / Eintopf mit Fleisch & Gemüse', cat:'Urlaub', rating:'green', reason:'Eiweiß, Gemüse und moderate Kartoffelmenge — solide, sättigende Mahlzeit.', gi:'Niedrig-mittel', zucker:'Niedrig', kh:'Mittel', verarbeitung:'Gering verarbeitet', tipp:'Eine gute Wahl an kühleren Tagen an Bord oder im Pub.'},
+  {id:'f43', name:'Pizza', cat:'Urlaub', rating:'yellow', reason:'Käse und Belag liefern Eiweiß/Fett, der Boden ist schnelle Kohlenhydrate.', gi:'Mittel-hoch', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Verarbeitet', tipp:'Dünnen Boden wählen, mit Gemüsebelag statt viel Wurst/Käse.'},
+  {id:'f44', name:'Salat mit Hähnchen/Fisch (Restaurant)', cat:'Urlaub', rating:'green', reason:'Eiweiß plus Gemüse — meist die günstigste Option auf einer Speisekarte.', gi:'Niedrig', zucker:'Niedrig', kh:'Niedrig', verarbeitung:'Gering verarbeitet', tipp:'Dressing separat bestellen, um die Menge selbst zu steuern.'},
+  {id:'f45', name:'Frühstücksbuffet (Rührei, Speck, Toast, Croissant)', cat:'Urlaub', rating:'yellow', reason:'Gemischtes Bild: Eier sind günstig, Croissant/Toast schnelle Kohlenhydrate.', gi:'Mittel', zucker:'Niedrig-mittel', kh:'Mittel-hoch', verarbeitung:'Gemischt', tipp:'Eier & Gemüse in den Fokus stellen, Gebäck als kleine Beilage.'},
+
+  // Weitere Obst & Gemüse
+  {id:'f46', name:'Orange / Zitrusfrüchte', cat:'Obst', rating:'green', reason:'Ballaststoffreich mit moderatem Zuckergehalt, viel Vitamin C.', gi:'Niedrig', zucker:'Mittel', kh:'Mittel', verarbeitung:'Unverarbeitet', tipp:'Als ganze Frucht statt als Saft essen.'},
+  {id:'f47', name:'Avocado', cat:'Gemüse', rating:'green', reason:'Gute Fette und Ballaststoffe, praktisch kein Effekt auf den Blutzucker.', gi:'Sehr niedrig', zucker:'Sehr niedrig', kh:'Niedrig', verarbeitung:'Unverarbeitet', tipp:'Toll zum Frühstück oder als Dip.'},
+  {id:'f48', name:'Karotten (roh)', cat:'Gemüse', rating:'green', reason:'Wenig Kalorien, Ballaststoffe, moderater GI trotz süßlichem Geschmack.', gi:'Niedrig-mittel', zucker:'Niedrig', kh:'Niedrig', verarbeitung:'Unverarbeitet', tipp:'Guter Snack für unterwegs.'},
+  {id:'f49', name:'Tomaten', cat:'Gemüse', rating:'green', reason:'Sehr wenig Kohlenhydrate, entzündungshemmende Pflanzenstoffe.', gi:'Sehr niedrig', zucker:'Sehr niedrig', kh:'Sehr niedrig', verarbeitung:'Unverarbeitet', tipp:'Vielseitig einsetzbar, roh oder gekocht.'},
+  {id:'f50', name:'Mais (Dose/gekocht)', cat:'Gemüse', rating:'yellow', reason:'Stärkehaltiger als anderes Gemüse, in Maßen aber okay.', gi:'Mittel', zucker:'Niedrig', kh:'Mittel', verarbeitung:'Gering verarbeitet', tipp:'Als Beilage statt Hauptbestandteil einer Mahlzeit.'},
+
+  // Weitere Getreide
+  {id:'f51', name:'Müsli (ungesüßt)', cat:'Getreide', rating:'green', reason:'Vollkorngetreide mit Ballaststoffen, wenn ohne Zuckerzusatz.', gi:'Niedrig-mittel', zucker:'Niedrig', kh:'Mittel', verarbeitung:'Gering verarbeitet', tipp:'Zutatenliste checken — "ungesüßt" oder "ohne Zuckerzusatz" wählen.'},
+  {id:'f52', name:'Cornflakes / gesüßtes Frühstücksgetreide', cat:'Getreide', rating:'red', reason:'Stark verarbeitetes Getreide mit viel zugesetztem Zucker.', gi:'Hoch', zucker:'Hoch', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Haferflocken oder ungesüßtes Müsli sind die bessere Alternative.'},
+  {id:'f53', name:'Vollkornnudeln', cat:'Getreide', rating:'green', reason:'Mehr Ballaststoffe als weiße Pasta, sättigt länger.', gi:'Niedrig-mittel', zucker:'Sehr niedrig', kh:'Hoch', verarbeitung:'Gering verarbeitet', tipp:'Al dente kochen für einen niedrigeren GI.'},
+
+  // Weitere Eiweiß
+  {id:'f54', name:'Tofu', cat:'Eiweiß', rating:'green', reason:'Pflanzliches Eiweiß ohne Effekt auf den Blutzucker.', gi:'Sehr niedrig', zucker:'Sehr niedrig', kh:'Sehr niedrig', verarbeitung:'Gering verarbeitet', tipp:'Gut mariniert und angebraten als Fleischalternative.'},
+  {id:'f55', name:'Thunfisch (Dose, im eigenen Saft)', cat:'Eiweiß', rating:'green', reason:'Praktische, magere Eiweißquelle ohne Kohlenhydrate.', gi:'Kein GI', zucker:'Keiner', kh:'Keine', verarbeitung:'Gering verarbeitet', tipp:'Gute Option für unterwegs, z.B. im Salat.'},
+  {id:'f56', name:'Rührei / Omelett', cat:'Eiweiß', rating:'green', reason:'Hochwertiges Eiweiß, stabilisiert den Blutzucker über den Vormittag.', gi:'Kein GI', zucker:'Keiner', kh:'Sehr niedrig', verarbeitung:'Unverarbeitet', tipp:'Mit Gemüse (z.B. Spinat, Tomaten) noch nährstoffreicher.'},
+
+  // Weitere Milchprodukte
+  {id:'f57', name:'Hüttenkäse', cat:'Milchprodukte', rating:'green', reason:'Viel Eiweiß bei wenig Kohlenhydraten.', gi:'Sehr niedrig', zucker:'Niedrig', kh:'Niedrig', verarbeitung:'Gering verarbeitet', tipp:'Gute Basis für ein sättigendes Frühstück.'},
+  {id:'f58', name:'Milch (Vollmilch)', cat:'Milchprodukte', rating:'yellow', reason:'Enthält natürlichen Milchzucker (Laktose), moderater Effekt auf den Blutzucker.', gi:'Niedrig-mittel', zucker:'Mittel', kh:'Niedrig', verarbeitung:'Gering verarbeitet', tipp:'In Maßen unproblematisch, z.B. im Kaffee oder Müsli.'},
+
+  // Weitere Süßes & Snacks
+  {id:'f59', name:'Honig', cat:'Süßes', rating:'yellow', reason:'Natürlicher Zucker, wirkt aber trotzdem wie Zucker auf den Blutzucker.', gi:'Hoch', zucker:'Hoch', kh:'Hoch', verarbeitung:'Gering verarbeitet', tipp:'Sparsam dosieren, z.B. ein Teelöffel statt mehrerer Esslöffel.'},
+  {id:'f60', name:'Gummibärchen / Fruchtgummi', cat:'Süßes', rating:'red', reason:'Fast reiner Zucker ohne Ballaststoffe oder Eiweiß.', gi:'Sehr hoch', zucker:'Sehr hoch', kh:'Sehr hoch', verarbeitung:'Stark verarbeitet', tipp:'Nüsse oder dunkle Schokolade sind eine sättigendere Alternative.'},
+  {id:'f61', name:'Popcorn (ungesalzen/ungesüßt)', cat:'Süßes', rating:'yellow', reason:'Vollkorn-Basis mit Ballaststoffen, aber leicht schnell zu viel zu essen.', gi:'Mittel', zucker:'Sehr niedrig', kh:'Mittel', verarbeitung:'Gering verarbeitet', tipp:'Portion vorher abmessen statt aus der großen Tüte naschen.'},
+
+  // Weitere Getränke
+  {id:'f62', name:'Ungesüßter Eistee / Kräutertee kalt', cat:'Getränke', rating:'green', reason:'Ohne Zuckerzusatz eine erfrischende Alternative zu Softdrinks.', gi:'Kein GI', zucker:'Keiner', kh:'Keine', verarbeitung:'Gering verarbeitet', tipp:'Gut mit Minze oder Zitrone aufpeppen.'},
+  {id:'f63', name:'Sekt / Prosecco', cat:'Getränke', rating:'yellow', reason:'Meist etwas mehr Restzucker als trockener Wein, Alkohol beeinflusst den Blutzucker.', gi:'Niedrig-mittel', zucker:'Niedrig-mittel', kh:'Niedrig', verarbeitung:'Verarbeitet', tipp:'Brut/Extra Brut hat weniger Zucker als lieblicher Sekt.'},
+
+  // Weitere Restaurant & Urlaub
+  {id:'f64', name:'Sushi (mit Fisch/Gemüse)', cat:'Urlaub', rating:'yellow', reason:'Guter Fisch/Gemüse-Anteil, aber der Reis ist gesüßt und schnell verdaulich.', gi:'Mittel-hoch', zucker:'Niedrig', kh:'Mittel', verarbeitung:'Gering verarbeitet', tipp:'Sashimi (ohne Reis) ist die blutzuckerfreundlichere Wahl.'},
+  {id:'f65', name:'Burger (klassisch, mit Brötchen & Pommes)', cat:'Urlaub', rating:'red', reason:'Weißmehl-Brötchen, Pommes und oft viel Fett zusammen — schwere Kombination.', gi:'Hoch', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Patty mit Salat statt Brötchen, oder die Hälfte des Brötchens weglassen.'},
+  {id:'f66', name:'Falafel / Hummus-Teller', cat:'Urlaub', rating:'green', reason:'Kichererbsen liefern pflanzliches Eiweiß und viele Ballaststoffe.', gi:'Niedrig-mittel', zucker:'Niedrig', kh:'Mittel', verarbeitung:'Gering verarbeitet', tipp:'Eine der günstigeren Optionen unterwegs, wenn nicht frittiert.'},
+
+  // Fleisch & Geflügel (weiter)
+  {id:'f67', name:'Entenbrust', cat:'Eiweiß', rating:'yellow', reason:'Gutes Eiweiß, aber fettreicher als Hähnchen — die Haut liefert viel gesättigtes Fett.', gi:'Kein GI', zucker:'Keiner', kh:'Sehr niedrig', verarbeitung:'Unverarbeitet', tipp:'Ohne Haut essen oder Haut separat lassen, dann deutlich günstiger.'},
+  {id:'f68', name:'Pute / Putenbrust', cat:'Eiweiß', rating:'green', reason:'Sehr mageres Eiweiß, praktisch kein Effekt auf den Blutzucker.', gi:'Kein GI', zucker:'Keiner', kh:'Sehr niedrig', verarbeitung:'Unverarbeitet', tipp:'Gute Alltagswahl, vielseitig einsetzbar.'},
+  {id:'f69', name:'Rindersteak', cat:'Eiweiß', rating:'green', reason:'Hochwertiges Eiweiß und Eisen, kein Einfluss auf den Blutzucker.', gi:'Kein GI', zucker:'Keiner', kh:'Keine', verarbeitung:'Unverarbeitet', tipp:'Magerere Cuts (z.B. Filet) sind fettärmer als Rib-Eye.'},
+  {id:'f70', name:'Lammfleisch', cat:'Eiweiß', rating:'yellow', reason:'Gutes Eiweiß, aber meist fettreicher als Geflügel oder Fisch.', gi:'Kein GI', zucker:'Keiner', kh:'Keine', verarbeitung:'Unverarbeitet', tipp:'Kleinere Portion, mit viel Gemüse kombinieren.'},
+
+  // Fertiggerichte & typische Alltagsgerichte
+  {id:'f71', name:'Gebratene Nudeln (z.B. Asia-Style)', cat:'Getreide', rating:'yellow', reason:'Weißmehl-Nudeln plus Öl beim Braten — Gemüse- und Eiweißanteil machen den Unterschied.', gi:'Mittel-hoch', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Verarbeitet', tipp:'Nach viel Gemüse und Eiweiß (Huhn, Tofu) im Gericht fragen, wenig Sauce.'},
+  {id:'f72', name:'Currywurst mit Pommes', cat:'Urlaub', rating:'red', reason:'Verarbeitetes Fleisch, Frittiertes und eine zuckerhaltige Sauce zusammen.', gi:'Hoch', zucker:'Mittel-hoch', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Als seltener Genuss okay, nicht als Standard-Mittagessen.'},
+  {id:'f73', name:'Döner / Kebab', cat:'Urlaub', rating:'yellow', reason:'Eiweiß und Gemüse sind günstig, Fladenbrot und Soßen erhöhen schnelle Kohlenhydrate.', gi:'Mittel', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Verarbeitet', tipp:'Als Teller ohne Brot (Döner-Box) ist die blutzuckerfreundlichere Wahl.'},
+  {id:'f74', name:'Ramen / Nudelsuppe', cat:'Getreide', rating:'yellow', reason:'Nudeln und salzige Brühe, oft mit magerem Eiweiß — Menge der Nudeln entscheidet.', gi:'Mittel-hoch', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Verarbeitet', tipp:'Extra Ei oder Fleisch dazu bestellen, um den Eiweißanteil zu erhöhen.'},
+  {id:'f75', name:'Risotto', cat:'Getreide', rating:'yellow', reason:'Cremiger Reis mit Butter/Käse — sättigend, aber kohlenhydratreich.', gi:'Mittel-hoch', zucker:'Niedrig', kh:'Hoch', verarbeitung:'Verarbeitet', tipp:'Kleinere Portion, mit Salat als Beilage kombinieren.'},
+  {id:'f76', name:'Gulasch mit Kartoffeln/Reis', cat:'Eiweiß', rating:'yellow', reason:'Gutes Eiweiß aus dem Fleisch, Beilage bestimmt den Gesamteffekt auf den Blutzucker.', gi:'Mittel', zucker:'Niedrig', kh:'Mittel', verarbeitung:'Gering verarbeitet', tipp:'Beilagen-Portion moderat halten, mehr Sauce und Fleisch, weniger Reis/Kartoffeln.'},
+
+  // Marken & Süßigkeiten (bekannte Produkte)
+  {id:'f77', name:'Duplo', cat:'Süßes', rating:'red', reason:'Waffel, Nougat und Schokolade zusammen — viel Zucker und wenig Sättigung.', gi:'Hoch', zucker:'Hoch', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Als bewusste, seltene Ausnahme genießen, z.B. nach einer eiweißreichen Mahlzeit.'},
+  {id:'f78', name:'Nutella / Nuss-Nougat-Creme', cat:'Süßes', rating:'red', reason:'Zucker ist meist die erste Zutat auf der Liste — sehr zuckerreich.', gi:'Hoch', zucker:'Sehr hoch', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Nussmus ohne Zuckerzusatz ist eine deutlich günstigere Alternative.'},
+  {id:'f79', name:'Snickers / Mars / Riegel (Standard)', cat:'Süßes', rating:'red', reason:'Kombination aus Zucker, Karamell und Schokolade — stark blutzuckerwirksam.', gi:'Hoch', zucker:'Sehr hoch', kh:'Hoch', verarbeitung:'Stark verarbeitet', tipp:'Proteinriegel mit wenig Zucker sind die bessere Unterwegs-Option.'},
+  {id:'f80', name:'Haribo Goldbären', cat:'Süßes', rating:'red', reason:'Nahezu reiner Zucker ohne Ballaststoffe, Fett oder Eiweiß.', gi:'Sehr hoch', zucker:'Sehr hoch', kh:'Sehr hoch', verarbeitung:'Stark verarbeitet', tipp:'Wirkt schnell, sättigt aber kaum — Heißhunger folgt oft danach.'},
+  {id:'f81', name:'Müsliriegel (gesüßt)', cat:'Süßes', rating:'yellow', reason:'Wirkt gesund, enthält aber oft ähnlich viel Zucker wie ein Schokoriegel.', gi:'Mittel-hoch', zucker:'Mittel-hoch', kh:'Hoch', verarbeitung:'Verarbeitet', tipp:'Zutatenliste checken — Riegel mit Nüssen/Haferflocken statt Sirup als erste Zutat wählen.'},
+];
+
+const CATS = ['Alle', 'Obst', 'Gemüse', 'Getreide', 'Eiweiß', 'Milchprodukte', 'Süßes', 'Getränke', 'Urlaub', 'Eigene'];
+
+const RATING_META = {
+  green: { label: 'Gut', color: 'var(--sage)' },
+  yellow: { label: 'In Maßen', color: 'var(--amber)' },
+  red: { label: 'Eher meiden', color: 'var(--coral)' },
+};
+
+const SUPPLEMENTS = [
+  { key: 'vitd', name: 'Vitamin D', icon: '☀️' },
+  { key: 'vitb', name: 'Vitamin B', icon: '🌾' },
+  { key: 'omega3', name: 'Omega 3', icon: '🐟' },
+  { key: 'siofor', name: 'Siofor', icon: '💊' },
+];
+
+/* ============ LIVE FOOD SEARCH (Open Food Facts) ============ */
+// Funktioniert zuverlässig, sobald die Seite über https:// läuft (z.B. GitHub Pages),
+// da Browser solche Anfragen von lokalen file://-Seiten aus blockieren.
+function novaLabel(n) {
+  const map = { 1: 'Unverarbeitet', 2: 'Gering verarbeitet', 3: 'Verarbeitet', 4: 'Stark verarbeitet' };
+  return map[n] || 'unbekannt';
+}
+
+function estimateRating({ sugars, carbs, fiber, nova }) {
+  let points = 0;
+  const reasons = [];
+  if (sugars != null) {
+    if (sugars > 15) { points -= 2; reasons.push('hoher Zuckergehalt'); }
+    else if (sugars > 5) { points -= 1; reasons.push('moderater Zuckergehalt'); }
+    else { points += 1; reasons.push('geringer Zuckergehalt'); }
+  }
+  if (fiber != null && fiber >= 3) { points += 1; reasons.push('guter Ballaststoffgehalt'); }
+  if (nova != null) {
+    if (nova >= 4) { points -= 2; reasons.push('stark verarbeitetes Produkt'); }
+    else if (nova === 3) { points -= 1; }
+    else { points += 1; }
+  }
+  if (carbs != null && carbs > 50 && (fiber == null || fiber < 3)) {
+    points -= 1; reasons.push('viele Kohlenhydrate bei wenig Ballaststoffen');
+  }
+  let rating = 'yellow';
+  if (points >= 2) rating = 'green';
+  else if (points <= -2) rating = 'red';
+  const reason = reasons.length
+    ? `Automatische Einschätzung (Open Food Facts): ${reasons.join(', ')}.`
+    : 'Automatische Einschätzung anhand der verfügbaren Nährwertdaten.';
+  return { rating, reason };
+}
+
+async function searchOpenFoodFacts(query) {
+  const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&json=1&page_size=8&lc=de&fields=product_name,brands,code,nutriments,nova_group`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('network');
+  const data = await res.json();
+  return (data.products || [])
+    .filter(p => p.product_name && p.product_name.trim())
+    .map(p => {
+      const sugars = p.nutriments?.sugars_100g;
+      const carbs = p.nutriments?.carbohydrates_100g;
+      const fiber = p.nutriments?.fiber_100g;
+      const nova = p.nova_group;
+      const { rating, reason } = estimateRating({ sugars, carbs, fiber, nova });
+      return {
+        id: 'off-' + (p.code || Math.random().toString(36).slice(2)),
+        name: p.product_name + (p.brands ? ` (${p.brands.split(',')[0]})` : ''),
+        cat: 'Live-Suche',
+        rating, reason,
+        gi: '–',
+        zucker: sugars != null ? `${sugars.toFixed(1)} g/100g` : 'unbekannt',
+        kh: carbs != null ? `${carbs.toFixed(1)} g/100g` : 'unbekannt',
+        verarbeitung: nova ? novaLabel(nova) : 'unbekannt',
+        tipp: 'Automatisch geschätzt anhand der Nährwertangaben von Open Food Facts — kein Ersatz für eine individuelle Einschätzung.',
+        live: true,
+      };
+    });
+}
+
+/* ============ STORAGE HELPERS ============ */
+const STORAGE_KEY = 'bluete_pcos_companion_v1';
+
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { journal: {}, supplements: {}, weights: [], customFoods: [], ...parsed };
+    }
+  } catch (e) {}
+  return { journal: {}, supplements: {}, weights: [], customFoods: [] };
+}
+function saveState(state) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function todayKey(d = new Date()) {
+  return d.toISOString().slice(0, 10);
+}
+function formatDateDe(key) {
+  const d = new Date(key + 'T00:00:00');
+  return d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+}
+
+/* ============ DAY RATING LOGIC ============ */
+function getAllFoods(customFoods) {
+  return [...FOODS, ...((customFoods) || [])];
+}
+
+function computeDayScore(entry, allFoods) {
+  if (!entry || !entry.linkedFoods || entry.linkedFoods.length === 0) return null;
+  const foods = entry.linkedFoods.map(id => allFoods.find(f => f.id === id)).filter(Boolean);
+  if (foods.length === 0) return null;
+  const score = foods.reduce((acc, f) => acc + (f.rating === 'green' ? 1 : f.rating === 'yellow' ? 0 : -1), 0);
+  const ratio = score / foods.length;
+  if (ratio >= 0.4) return 'good';
+  if (ratio >= -0.15) return 'mid';
+  return 'bad';
+}
+
+function tipForDay(status, entry, allFoods) {
+  const foods = (entry?.linkedFoods || []).map(id => allFoods.find(f => f.id === id)).filter(Boolean);
+  const reds = foods.filter(f => f.rating === 'red').length;
+  if (status === 'good') {
+    return 'Toll gemacht! Viele blutzuckerfreundliche Entscheidungen heute — genau das hilft dem Körper langfristig. 🌿';
+  }
+  if (status === 'mid') {
+    return 'Ein ausgeglichener Tag mit ein paar Extras. Morgen einfach wieder mit einer eiweißreichen ersten Mahlzeit starten. 🌸';
+  }
+  if (status === 'bad') {
+    return reds >= 2
+      ? 'Ein paar deftige Entscheidungen heute — völlig okay im Urlaub! Morgen vielleicht bewusst mit mehr Gemüse & Eiweiß starten, um den Ausgleich zu schaffen. 💛'
+      : 'War ein etwas schwierigerer Tag für den Blutzucker. Kein Grund zur Sorge — einfach morgen neu ansetzen. 💛';
+  }
+  return 'Noch keine Mahlzeiten mit Lebensmitteln verknüpft — verlinke ein paar Einträge, um eine Einschätzung zu deinem Tag zu bekommen.';
+}
+
+const STATUS_META = {
+  good: { label: 'Guter Tag', emoji: '🌿', cls: 'good' },
+  mid: { label: 'Mittlerer Tag', emoji: '🌸', cls: 'mid' },
+  bad: { label: 'Schwieriger Tag', emoji: '💛', cls: 'bad' },
+};
+
+/* ============ SHARED COMPONENTS ============ */
+function FoodItem({ food, expandedId, setExpandedId }) {
+  const isOpen = expandedId === food.id;
+  return (
+    <div className="food-item" onClick={() => setExpandedId(isOpen ? null : food.id)}>
+      <div className="food-item-top">
+        <span className={`dot ${food.rating}`}></span>
+        <div style={{flex:1}}>
+          <div className="food-name">{food.name} {food.live && <span style={{fontSize:10, color:'var(--primary-dark)', fontWeight:700}}>🌐 Live</span>}</div>
+          <div className="food-cat">{food.cat}</div>
+        </div>
+        <span className={`chevron ${isOpen ? 'open' : ''}`}>▾</span>
+      </div>
+      <div className="food-reason">{food.reason}</div>
+      {isOpen && (
+        <div>
+          <div className="food-details">
+            <div><span className="fd-label">Glyk. Index: </span><span className="fd-val">{food.gi}</span></div>
+            <div><span className="fd-label">Zucker: </span><span className="fd-val">{food.zucker}</span></div>
+            <div><span className="fd-label">Kohlenhydrate: </span><span className="fd-val">{food.kh}</span></div>
+            <div><span className="fd-label">Verarbeitung: </span><span className="fd-val">{food.verarbeitung}</span></div>
+          </div>
+          <div className="food-tip">💡 {food.tipp}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============ DASHBOARD TAB ============ */
+function Dashboard({ state, setTab }) {
+  const key = todayKey();
+  const entry = state.journal[key];
+  const allFoods = useMemo(() => getAllFoods(state.customFoods), [state.customFoods]);
+  const status = computeDayScore(entry, allFoods);
+  const meta = status ? STATUS_META[status] : null;
+  const suppToday = state.supplements[key] || {};
+  const suppCount = SUPPLEMENTS.filter(s => suppToday[s.key]).length;
+  const lastWeight = state.weights[state.weights.length - 1];
+  const mealsLogged = entry ? Object.values(entry.meals || {}).filter(v => v && v.trim()).length : 0;
+
+  return (
+    <div>
+      <div className={`blob-card ${meta ? meta.cls : 'neutral'}`}>
+        <div className="blob-shape"></div>
+        <div className="blob-shape two"></div>
+        <div className="eyebrow">Heute · {formatDateDe(key)}</div>
+        <div className="headline">{meta ? meta.label : 'Wie war dein Tag?'}</div>
+        <div className="sub">{tipForDay(status, entry, allFoods)}</div>
+        <div className="emoji">{meta ? meta.emoji : '🌸'}</div>
+      </div>
+
+      <div className="stat-row">
+        <div className="stat-chip">
+          <div className="num">{suppCount}/4</div>
+          <div className="lbl">Supplements</div>
+        </div>
+        <div className="stat-chip">
+          <div className="num">{mealsLogged}</div>
+          <div className="lbl">Mahlzeiten</div>
+        </div>
+        <div className="stat-chip">
+          <div className="num">{lastWeight ? lastWeight.value.toFixed(1) : '–'}</div>
+          <div className="lbl">Gewicht (kg)</div>
+        </div>
+      </div>
+
+      <div className="section-label">Schnellzugriff</div>
+      <div className="card" style={{display:'flex', gap:10}}>
+        <button className="btn btn-primary" style={{flex:1}} onClick={() => setTab('journal')}>📓 Journal öffnen</button>
+        <button className="btn btn-ghost" style={{flex:1}} onClick={() => setTab('foods')}>🍽️ Essen prüfen</button>
+      </div>
+
+      <div className="disclaimer">
+        Dieses Tool ersetzt keine ärztliche oder ernährungstherapeutische Beratung. Die Einschätzungen sind allgemeine Richtwerte für eine PCOS-freundliche Ernährung.
+      </div>
+    </div>
+  );
+}
+
+/* ============ FOOD CHECK TAB ============ */
+function FoodCheck({ state, addCustomFood }) {
+  const [query, setQuery] = useState('');
+  const [cat, setCat] = useState('Alle');
+  const [expandedId, setExpandedId] = useState(null);
+  const [showAdd, setShowAdd] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newRating, setNewRating] = useState('yellow');
+  const [newReason, setNewReason] = useState('');
+  const [liveResults, setLiveResults] = useState([]);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveError, setLiveError] = useState(null);
+
+  const allFoods = useMemo(() => getAllFoods(state.customFoods), [state.customFoods]);
+
+  const filtered = useMemo(() => {
+    return allFoods.filter(f => {
+      const matchesCat = cat === 'Alle' || f.cat === cat;
+      const matchesQuery = f.name.toLowerCase().includes(query.toLowerCase());
+      return matchesCat && matchesQuery;
+    });
+  }, [query, cat, allFoods]);
+
+  useEffect(() => {
+    if (query.trim().length < 3) {
+      setLiveResults([]);
+      setLiveError(null);
+      return;
+    }
+    let cancelled = false;
+    setLiveLoading(true);
+    setLiveError(null);
+    const timer = setTimeout(() => {
+      searchOpenFoodFacts(query.trim())
+        .then(results => { if (!cancelled) { setLiveResults(results); setLiveLoading(false); } })
+        .catch(() => { if (!cancelled) { setLiveError('Live-Suche gerade nicht erreichbar.'); setLiveLoading(false); } });
+    }, 500);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [query]);
+
+  function submitCustom() {
+    if (!newName.trim()) return;
+    addCustomFood({
+      id: 'c-' + Date.now(),
+      name: newName.trim(),
+      cat: 'Eigene',
+      rating: newRating,
+      reason: newReason.trim() || 'Von dir selbst eingeschätzt.',
+      gi: '–', zucker: '–', kh: '–', verarbeitung: '–',
+      tipp: 'Von dir selbst zur Datenbank hinzugefügt.',
+    });
+    setNewName(''); setNewReason(''); setNewRating('yellow'); setShowAdd(false);
+  }
+
+  return (
+    <div>
+      <div className="section-label">Lebensmittel-Check</div>
+      <input
+        className="search-input"
+        placeholder="Lebensmittel suchen…"
+        value={query}
+        onChange={e => setQuery(e.target.value)}
+      />
+      <div className="chip-row">
+        {CATS.map(c => (
+          <div key={c} className={`chip ${cat === c ? 'active' : ''}`} onClick={() => setCat(c)}>{c}</div>
+        ))}
+      </div>
+      {filtered.length === 0 && (
+        <div className="empty-state">
+          <div className="es-emoji">🔍</div>
+          Nichts gefunden. Du kannst es unten selbst hinzufügen.
+        </div>
+      )}
+      {filtered.map(f => (
+        <FoodItem key={f.id} food={f} expandedId={expandedId} setExpandedId={setExpandedId} />
+      ))}
+
+      {query.trim().length >= 3 && (
+        <div>
+          <div className="section-label" style={{marginTop: filtered.length ? 18 : 4}}>
+            🌐 Live-Ergebnisse (Open Food Facts)
+          </div>
+          {liveLoading && <div className="empty-state" style={{padding:'14px 10px'}}>Suche läuft…</div>}
+          {liveError && <div className="disclaimer">{liveError}</div>}
+          {!liveLoading && !liveError && liveResults.length === 0 && (
+            <div className="empty-state" style={{padding:'14px 10px'}}>Keine Treffer in der Open-Food-Facts-Datenbank.</div>
+          )}
+          {liveResults.map(f => (
+            <FoodItem key={f.id} food={f} expandedId={expandedId} setExpandedId={setExpandedId} />
+          ))}
+          {liveResults.length > 0 && (
+            <div className="disclaimer">
+              Live-Ergebnisse stammen aus der offenen Datenbank Open Food Facts. Die Ampel wird automatisch aus Zucker-, Ballaststoff- und Verarbeitungsgrad-Werten geschätzt — das ersetzt keine individuelle Beratung.
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="card">
+        {!showAdd ? (
+          <button className="btn btn-ghost btn-full" onClick={() => { setShowAdd(true); setNewName(query); }}>
+            ➕ Immer noch nicht dabei? Selbst hinzufügen
+          </button>
+        ) : (
+          <div>
+            <h3>Eigenes Lebensmittel hinzufügen</h3>
+            <input
+              className="search-input"
+              placeholder="Name (z.B. Entenbrust)"
+              value={newName}
+              onChange={e => setNewName(e.target.value)}
+            />
+            <div className="chip-row" style={{marginBottom:10}}>
+              {Object.entries(RATING_META).map(([key, meta]) => (
+                <div key={key} className={`chip ${newRating === key ? 'active' : ''}`} onClick={() => setNewRating(key)}>{meta.label}</div>
+              ))}
+            </div>
+            <textarea
+              placeholder="Warum? (optional, z.B. viel Eiweiß, mageres Fleisch)"
+              value={newReason}
+              onChange={e => setNewReason(e.target.value)}
+              style={{width:'100%', border:'none', background:'var(--surface-soft)', borderRadius:12, padding:'10px 12px', fontFamily:"'Quicksand', sans-serif", fontSize:13.5, marginBottom:10, minHeight:44}}
+            />
+            <div style={{display:'flex', gap:10}}>
+              <button className="btn btn-primary" style={{flex:1}} onClick={submitCustom}>Speichern</button>
+              <button className="btn btn-ghost" style={{flex:1}} onClick={() => setShowAdd(false)}>Abbrechen</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============ JOURNAL TAB ============ */
+const MEAL_SLOTS = [
+  { key: 'breakfast', label: '🌅 Frühstück' },
+  { key: 'lunch', label: '☀️ Mittag' },
+  { key: 'dinner', label: '🌙 Abend' },
+  { key: 'snacks', label: '🍓 Snacks' },
+];
+
+function Journal({ state, updateJournalEntry }) {
+  const [viewDate, setViewDate] = useState(todayKey());
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [suggestQuery, setSuggestQuery] = useState('');
+  const entry = state.journal[viewDate] || { meals: {}, linkedFoods: [] };
+  const isToday = viewDate === todayKey();
+  const allFoods = useMemo(() => getAllFoods(state.customFoods), [state.customFoods]);
+
+  const suggestions = useMemo(() => {
+    if (!suggestQuery) return [];
+    return allFoods.filter(f => f.name.toLowerCase().includes(suggestQuery.toLowerCase()) && !entry.linkedFoods.includes(f.id)).slice(0, 6);
+  }, [suggestQuery, entry.linkedFoods, allFoods]);
+
+  function setMeal(mealKey, val) {
+    const newEntry = { ...entry, meals: { ...entry.meals, [mealKey]: val } };
+    updateJournalEntry(viewDate, newEntry);
+  }
+  function addFood(foodId) {
+    const newLinked = Array.from(new Set([...(entry.linkedFoods || []), foodId]));
+    updateJournalEntry(viewDate, { ...entry, linkedFoods: newLinked });
+    setSuggestQuery('');
+    setSuggestOpen(false);
+  }
+  function removeFood(foodId) {
+    const newLinked = (entry.linkedFoods || []).filter(id => id !== foodId);
+    updateJournalEntry(viewDate, { ...entry, linkedFoods: newLinked });
+  }
+
+  const status = computeDayScore(entry, allFoods);
+  const meta = status ? STATUS_META[status] : null;
+  const historyDates = Object.keys(state.journal).filter(d => d !== viewDate).sort((a,b) => b.localeCompare(a)).slice(0, 14);
+
+  return (
+    <div>
+      <div className="section-label">{isToday ? 'Heutiges Journal' : `Journal · ${formatDateDe(viewDate)}`}</div>
+      {!isToday && (
+        <button className="btn btn-ghost" style={{marginBottom:12}} onClick={() => setViewDate(todayKey())}>← Zurück zu heute</button>
+      )}
+
+      <div className="card">
+        {MEAL_SLOTS.map(slot => (
+          <div className="meal-block" key={slot.key}>
+            <label>{slot.label}</label>
+            <textarea
+              placeholder="Was hast du gegessen?"
+              value={entry.meals?.[slot.key] || ''}
+              onChange={e => setMeal(slot.key, e.target.value)}
+            />
+          </div>
+        ))}
+
+        <div className="section-label" style={{marginTop:4}}>Mit Lebensmittel-Check verknüpfen (optional)</div>
+        <div>
+          {(entry.linkedFoods || []).map(id => {
+            const f = allFoods.find(x => x.id === id);
+            if (!f) return null;
+            return (
+              <span className="linked-chip" key={id}>
+                <span className={`dot ${f.rating}`} style={{width:9,height:9}}></span>
+                {f.name}
+                <span className="x" onClick={() => removeFood(id)}>✕</span>
+              </span>
+            );
+          })}
+        </div>
+        <div className="add-food-row">
+          <input
+            className="search-input"
+            style={{marginBottom:0}}
+            placeholder="Lebensmittel hinzufügen…"
+            value={suggestQuery}
+            onChange={e => { setSuggestQuery(e.target.value); setSuggestOpen(true); }}
+            onFocus={() => setSuggestOpen(true)}
+          />
+          {suggestOpen && suggestions.length > 0 && (
+            <div className="suggest-list">
+              {suggestions.map(f => (
+                <div className="suggest-item" key={f.id} onClick={() => addFood(f.id)}>
+                  <span className={`dot ${f.rating}`} style={{width:9,height:9}}></span>
+                  {f.name}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className={`blob-card ${meta ? meta.cls : 'neutral'}`} style={{padding:'20px 20px'}}>
+        <div className="blob-shape" style={{width:100,height:100}}></div>
+        <div className="eyebrow">Tages-Rückblick</div>
+        <div className="headline" style={{fontSize:20}}>{meta ? meta.label : 'Noch offen'}</div>
+        <div className="sub">{tipForDay(status, entry, allFoods)}</div>
+        <div className="emoji" style={{fontSize:26}}>{meta ? meta.emoji : '🤔'}</div>
+      </div>
+
+      {historyDates.length > 0 && (
+        <div>
+          <div className="section-label">Verlauf</div>
+          {historyDates.map(d => {
+            const e = state.journal[d];
+            const s = computeDayScore(e, allFoods);
+            const m = s ? STATUS_META[s] : null;
+            return (
+              <div className="journal-history-item" key={d} onClick={() => setViewDate(d)}>
+                <div className="jh-top">
+                  <span className="jh-date">{formatDateDe(d)}</span>
+                  <span>{m ? `${m.emoji} ${m.label}` : '— keine Verknüpfung'}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============ SUPPLEMENTS TAB ============ */
+function Supplements({ state, updateSupplements }) {
+  const key = todayKey();
+  const todayData = state.supplements[key] || {};
+
+  function toggle(suppKey) {
+    const newData = { ...todayData, [suppKey]: !todayData[suppKey] };
+    updateSupplements(key, newData);
+  }
+
+  function last7Days() {
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      days.push(todayKey(d));
+    }
+    return days;
+  }
+  const days = last7Days();
+
+  return (
+    <div>
+      <div className="section-label">Heutige Einnahme</div>
+      {SUPPLEMENTS.map(s => {
+        const taken = !!todayData[s.key];
+        const streak = days.filter(d => (state.supplements[d] || {})[s.key]).length;
+        return (
+          <div key={s.key}>
+            <div className={`supp-card ${taken ? 'taken' : ''}`} onClick={() => toggle(s.key)}>
+              <div className="supp-icon">{s.icon}</div>
+              <div>
+                <div className="supp-name">{s.name}</div>
+                <div className="supp-sub">{streak}/7 Tage diese Woche</div>
+              </div>
+              <div className="supp-check">✓</div>
+            </div>
+          </div>
+        );
+      })}
+
+      <div className="card">
+        <h3>Wochenübersicht</h3>
+        {SUPPLEMENTS.map(s => (
+          <div key={s.key} style={{marginBottom:10}}>
+            <div style={{fontSize:12, fontWeight:700, color:'var(--text-soft)', marginBottom:4}}>{s.icon} {s.name}</div>
+            <div className="streak-dots">
+              {days.map(d => (
+                <div key={d} className={`streak-dot ${(state.supplements[d]||{})[s.key] ? 'on' : ''}`}></div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============ WEIGHT TAB ============ */
+function WeightTracker({ state, addWeight, removeWeight }) {
+  const [val, setVal] = useState('');
+  const sorted = [...state.weights].sort((a,b) => a.date.localeCompare(b.date));
+
+  function submit() {
+    const num = parseFloat(val.replace(',', '.'));
+    if (!isNaN(num) && num > 0) {
+      addWeight(todayKey(), num);
+      setVal('');
+    }
+  }
+
+  const chart = useMemo(() => {
+    if (sorted.length < 2) return null;
+    const w = 320, h = 120, pad = 16;
+    const values = sorted.map(s => s.value);
+    const min = Math.min(...values), max = Math.max(...values);
+    const range = (max - min) || 1;
+    const pts = sorted.map((s, i) => {
+      const x = pad + (i / (sorted.length - 1)) * (w - pad*2);
+      const y = h - pad - ((s.value - min) / range) * (h - pad*2);
+      return `${x},${y}`;
+    }).join(' ');
+    return { w, h, pts };
+  }, [sorted]);
+
+  return (
+    <div>
+      <div className="section-label">Neuer Eintrag</div>
+      <div className="weight-input-row">
+        <input
+          type="number"
+          step="0.1"
+          placeholder="Gewicht in kg"
+          value={val}
+          onChange={e => setVal(e.target.value)}
+        />
+        <button className="btn btn-primary" onClick={submit}>Speichern</button>
+      </div>
+
+      {chart && (
+        <div className="card">
+          <h3>Verlauf</h3>
+          <svg viewBox={`0 0 ${chart.w} ${chart.h}`} width="100%" height="120">
+            <polyline points={chart.pts} fill="none" stroke="var(--primary)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
+      )}
+
+      <div className="card">
+        <h3>Einträge</h3>
+        {sorted.length === 0 && <div className="empty-state"><div className="es-emoji">⚖️</div>Noch keine Einträge.</div>}
+        {[...sorted].reverse().map(entry => (
+          <div className="weight-entry" key={entry.date}>
+            <span>{entry.value.toFixed(1)} kg</span>
+            <span className="we-date">{formatDateDe(entry.date)}</span>
+            <span className="we-del" onClick={() => removeWeight(entry.date)}>Löschen</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============ APP ROOT ============ */
+function App() {
+  const [state, setState] = useState(loadState());
+  const [tab, setTab] = useState('dashboard');
+
+  useEffect(() => { saveState(state); }, [state]);
+
+  function updateJournalEntry(dateKey, entry) {
+    setState(prev => ({ ...prev, journal: { ...prev.journal, [dateKey]: entry } }));
+  }
+  function updateSupplements(dateKey, data) {
+    setState(prev => ({ ...prev, supplements: { ...prev.supplements, [dateKey]: data } }));
+  }
+  function addWeight(dateKey, value) {
+    setState(prev => {
+      const others = prev.weights.filter(w => w.date !== dateKey);
+      return { ...prev, weights: [...others, { date: dateKey, value }] };
+    });
+  }
+  function removeWeight(dateKey) {
+    setState(prev => ({ ...prev, weights: prev.weights.filter(w => w.date !== dateKey) }));
+  }
+  function addCustomFood(food) {
+    setState(prev => ({ ...prev, customFoods: [...(prev.customFoods || []), food] }));
+  }
+
+  const TABS = [
+    { key: 'dashboard', label: 'Heute', icon: '🌸' },
+    { key: 'foods', label: 'Essen', icon: '🍽️' },
+    { key: 'journal', label: 'Journal', icon: '📓' },
+    { key: 'supplements', label: 'Vitamine', icon: '💊' },
+    { key: 'weight', label: 'Gewicht', icon: '⚖️' },
+  ];
+
+  return (
+    <div className="app-shell">
+      <div className="topbar">
+        <div className="brand">
+          <div className="brand-mark">🌸</div>
+          <div className="brand-name display">Dein PCO-Begleiter</div>
+        </div>
+        <div className="date-pill">{new Date().toLocaleDateString('de-DE', { day:'2-digit', month:'long' })}</div>
+      </div>
+
+      <div className="content">
+        {tab === 'dashboard' && <Dashboard state={state} setTab={setTab} />}
+        {tab === 'foods' && <FoodCheck state={state} addCustomFood={addCustomFood} />}
+        {tab === 'journal' && <Journal state={state} updateJournalEntry={updateJournalEntry} />}
+        {tab === 'supplements' && <Supplements state={state} updateSupplements={updateSupplements} />}
+        {tab === 'weight' && <WeightTracker state={state} addWeight={addWeight} removeWeight={removeWeight} />}
+      </div>
+
+      <div className="tabbar">
+        {TABS.map(t => (
+          <button key={t.key} className={`tab-btn ${tab === t.key ? 'active' : ''}`} onClick={() => setTab(t.key)}>
+            <span className="ic">{t.icon}</span>
+            {t.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
